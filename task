@@ -316,8 +316,8 @@ start-and-prepare() {
         x86_64) arch="amd64" ;;
         aarch64|arm64) arch="arm64" ;;
     esac
-    docker pull --platform "linux/$arch" mintsystem/odoo:19.0.20261102
-    load-image mintsystem/odoo:19.0.20261102
+    docker pull --platform "linux/$arch" mintsystem/odoo:19.0.20261123
+    load-image mintsystem/odoo:19.0.20261123
 }
 
 load-image() {
