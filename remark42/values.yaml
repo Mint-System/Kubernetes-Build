@@ -45,7 +45,7 @@ auth:
   # -- Same site auth (AUTH_SAME_SITE)
   sameSite: none
   github:
-    # -- GitHub auth client id (AUTH_GITHUB_CSEC)
+    # -- GitHub auth client id (AUTH_GITHUB_CID)
     cid: ""
   custom:
     # -- Custom auth name (AUTH_CUSTOM_NAME)

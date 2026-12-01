@@ -20,7 +20,7 @@ data:
   SMTP_USERNAME: {{ .Values.smtp.username | quote }}
   SMTP_TLS: {{ .Values.smtp.tls | quote }}
   {{- end }}
-  {{- if .Values.auth.github }}
+  {{- if .Values.auth.github.cid }}
   AUTH_GITHUB_CID: {{ .Values.auth.github.cid | quote }}
   {{- end }}
     {{- if .Values.admin.sharedEmail }}

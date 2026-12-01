@@ -38,7 +38,7 @@ kubectl create secret generic s3-credentials \
 | auth.custom.tokenUrl | string | `""` | Custom auth token url (AUTH_CUSTOM_TOKEN_URL) |
 | auth.emailEnabled | string | `"false"` | Enable email auth (AUTH_EMAIL_enable) |
 | auth.emailFrom | string | `""` | Email auth from address (AUTH_EMAIL_FROM) |
-| auth.github.cid | string | `""` | GitHub auth client id (AUTH_GITHUB_CSEC) |
+| auth.github.cid | string | `""` | GitHub auth client id (AUTH_GITHUB_CID) |
 | auth.sameSite | string | `"none"` | Same site auth (AUTH_SAME_SITE) |
 | image | string | `"umputun/remark42:latest"` | The image for Remark42 |
 | imagePullPolicy | string | `"Always"` | Pull policy for Remark42 image |
