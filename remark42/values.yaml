@@ -106,3 +106,17 @@ k8up:
   endpoint: ""
   # -- S3 bucket name
   bucket: ""
+  # -- Cron schedule for the backup (6-field, seconds first). Empty disables the Schedule resource.
+  schedule: "0 0 3 * * *"
+  # -- Cron schedule for the forget and prune job
+  pruneSchedule: "0 30 3 * * *"
+  # -- Retention of daily backups
+  keepDaily: 7
+  # -- Retention of weekly backups
+  keepWeekly: 4
+  # -- Retention of monthly backups
+  keepMonthly: 6
+  # -- Retention of yearly backups
+  keepYearly: 1
+  # -- Security context of the backup and prune pods. Set runAsUser to the uid owning the volume so restic can read the files.
+  podSecurityContext: {}

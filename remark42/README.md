@@ -52,6 +52,13 @@ kubectl create secret generic s3-credentials \
 | k8up.bucket | string | `""` | S3 bucket name |
 | k8up.enabled | bool | `false` | Enable or disable K8up |
 | k8up.endpoint | string | `""` | S3 endpoint |
+| k8up.keepDaily | int | `7` | Retention of daily backups |
+| k8up.keepMonthly | int | `6` | Retention of monthly backups |
+| k8up.keepWeekly | int | `4` | Retention of weekly backups |
+| k8up.keepYearly | int | `1` | Retention of yearly backups |
+| k8up.podSecurityContext | object | `{}` | Security context of the backup and prune pods. Set runAsUser to the uid owning the volume so restic can read the files. |
+| k8up.pruneSchedule | string | `"0 30 3 * * *"` | Cron schedule for the forget and prune job |
+| k8up.schedule | string | `"0 0 3 * * *"` | Cron schedule for the backup (6-field, seconds first). Empty disables the Schedule resource. |
 | notify.emailAdmin | string | `"true"` | Notify email admin (NOTIFY_EMAIL_ADMIN) |
 | notify.emailFrom | string | `""` | Notify email from address (NOTIFY_EMAIL_FROM) |
 | notify.type | string | `"email"` | Notify type (NOTIFY_TYPE) |

@@ -2,6 +2,11 @@ apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
   name: data-remark42
+  {{- if .Values.k8up.enabled }}
+  annotations:
+    # Include this volume in the k8up backup when skipWithoutAnnotation is enabled
+    k8up.io/backup: "true"
+  {{- end }}
 spec:
   accessModes:
     - ReadWriteOnce

@@ -4,75 +4,169 @@ All charts use [k8up](https://k8up.io/) for backup definitions.
 
 You can enable backups with `k8up.enabled`. And if you have setup the S3 bucket secrets properly, your service will be backed up automatically.
 
-## Tutorial
+## Concepts
 
-The following section is meant to be tutorial and an example on how the backup and restore procedure works for the Odoo chart.
+k8up is a Kubernetes operator that runs [restic](https://restic.net/) jobs. The operator is installed once per cluster:
 
-Let's assume we have successfully deployed an Odoo chart with these values:
+```bash
+task install-k8up
+```
+
+The chart creates these resources when `k8up.enabled` is `true`:
+
+- `Secret/backup-repo` holds the restic repository password. It is generated on the first deployment and reused afterwards.
+- `Backup` runs a backup once for every volume of the release.
+- `Schedule` runs a backup and a prune job on a cron schedule (optional, set with `k8up.schedule`).
+
+The restic repository location is `<endpoint>/<bucket>/<ingress.host>`.
+
+### Schedules
+
+The `Schedule` resource uses a 6-field cron expression with seconds first. A nightly backup at 03:00 and a prune at 03:30 looks like this:
 
 ```yaml
-kind: deployment
-image: mintsystem/odoo:18.0
-ingress:
-  host: restic.knd.local
-staging:
-  enabled: true
 k8up:
   enabled: true
   endpoint: https://sos-ch-gva-2.exo.io
   bucket: k8up.mintcloud.ch
+  schedule: "0 0 3 * * *"
+  pruneSchedule: "0 30 3 * * *"
 ```
 
-The required secrets have been created.
+### Rotation
 
-After the deployment of the Odoo chart we list the pods:
+Every restic snapshot is kept by default. The `prune` job from the `Schedule` applies the retention policy and deletes the snapshots that are no longer needed. The defaults keep 7 daily, 4 weekly, 6 monthly and 1 yearly backup:
+
+```yaml
+k8up:
+  keepDaily: 7
+  keepWeekly: 4
+  keepMonthly: 6
+  keepYearly: 1
+```
+
+### Volume selection
+
+By default k8up backs up every `PersistentVolumeClaim` in the release namespace. To back up only annotated volumes, set `k8up.skipWithoutAnnotation: true` on the operator and annotate the claims that should be backed up:
+
+```yaml
+metadata:
+  annotations:
+    k8up.io/backup: "true"
+```
+
+### File ownership
+
+The backup and prune pods run with a non-root user by default. If the application writes its files with a specific uid (for example `1001`) and restrictive permissions (`0600`), restic cannot read them and the backup finishes with errors even though it is marked `Succeeded`. Run the jobs as the volume owner:
+
+```yaml
+k8up:
+  podSecurityContext:
+    runAsUser: 1001
+    runAsGroup: 1001
+```
+
+Always check the backup log for `errors`:
 
 ```bash
-*[main][~/Kubernetes-Build]$ k get pods
-NAME                                 READY   STATUS      RESTARTS   AGE
-backup-odoo-backup-0-xdc7p           0/1     Completed   0          53s
-odoo-odoo-6856f7c7d-d8v77            1/1     Running     0          53s
-odoo-odoo-staging-6bdb8b546d-qp4lv   1/1     Running     0          53s
-odoo-postgresql-1                    1/1     Running     0          30m
+kubectl logs <backup-pod> | grep -i error
 ```
 
-The backup pod is in status completed. This means there should be a backup object.
+## Tutorial
+
+The following section is meant to be tutorial and an example on how the backup and restore procedure works for the Remark42 chart.
+
+Let's assume we have successfully deployed a Remark42 chart with these values:
+
+```yaml
+kind: Release
+ingress:
+  host: comment.example.com
+image: umputun/remark42:v1.16.4
+storageSize: 5Gi
+k8up:
+  enabled: true
+  endpoint: https://s3.swiss-backup02.infomaniak.com
+  bucket: default
+  schedule: "0 0 3 * * *"
+  podSecurityContext:
+    runAsUser: 1001
+    runAsGroup: 1001
+```
+
+The required secrets have been created:
+
+- `remark42-secrets` holds the application secrets.
+- `s3-credentials` holds the S3 access key (`username`) and secret (`password`).
+- `backup-repo` holds the restic password and is created by the chart on the first deployment.
+
+After the deployment of the Remark42 chart we list the pods. The backup runs as a `Schedule` job, so it is not started with the release:
 
 ```bash
-*[main][~/Kubernetes-Build]$ k get backup
-NAME          SCHEDULE REF   COMPLETION   PREBACKUP              AGE
-odoo-backup                  Succeeded    NoPreBackupPodsFound   4m2s
+$ kubectl get pods
+NAME                                  READY   STATUS      RESTARTS   AGE
+remark42-remark42-7c69f9cbdb-qw624    1/1     Running     0          2d
 ```
 
-Under the hood the k8up backup operator uses restic. Lets list the restic snapshots:
+The `Schedule` object defines a nightly backup at 03:00 and a prune job at 03:30:
 
 ```bash
-*[main][~/Kubernetes-Build]$ kubectl get snapshots
-NAME       DATE TAKEN             PATHS                     REPOSITORY
-598a5152   2025-11-04T18:35:06Z   /data/odoo-postgresql-1   s3:https://sos-ch-gva-2.exo.io/k8up.mintcloud.ch/restic.knd.local
-915ad685   2025-11-04T18:35:04Z   /data/data-odoo-staging   s3:https://sos-ch-gva-2.exo.io/k8up.mintcloud.ch/restic.knd.local
-9563a938   2025-11-04T18:35:01Z   /data/data-odoo-main      s3:https://sos-ch-gva-2.exo.io/k8up.mintcloud.ch/restic.knd.local
+$ kubectl get schedule
+NAME                AGE
+remark42-schedule   16m
 ```
 
-The k8up operator has backuped all persistent volumes.
+The scheduled job creates a `Backup` object. Once the job has run, the `Backup` is marked as completed:
 
-Let's change something and then execute restore. Forward the ingress port with `task forward ingress-nginx` and log into Odoo, then install the To-do app.
+```bash
+$ kubectl get backup
+NAME              SCHEDULE REF        COMPLETION   PREBACKUP              AGE
+remark42-backup   remark42-schedule   Succeeded    NoPreBackupPodsFound   7m31s
+```
 
-Now let's restore the snapshot `9563a938`. Create a pvc for the restore:
+Under the hood the k8up operator uses restic. Let's list the restic snapshots:
+
+```bash
+$ kubectl get snapshots
+NAME       DATE TAKEN             PATHS                 REPOSITORY
+ac1117da   2026-12-05T22:17:04Z   /data/data-remark42   s3:https://s3.swiss-backup02.infomaniak.com/default/comment.example.com
+db17dafa   2026-12-05T22:19:01Z   /data/data-remark42   s3:https://s3.swiss-backup02.infomaniak.com/default/comment.example.com
+```
+
+Only the volume annotated with `k8up.io/backup: "true"` is backed up.
+
+Always check the backup log. The pod can be marked `Succeeded` even though restic reported errors:
+
+```bash
+$ kubectl logs backup-remark42-backup-0-9slgj | grep -i error
+```
+
+An empty result means the backup is complete.
+
+Now let's change something and execute a restore. Open the site and post a comment, then restore an earlier snapshot.
+
+Now let's restore the snapshot `db17dafa`. Create a pvc for the restore:
 
 ```bash
 kubectl apply -f - <<EOF
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: restore-test-mfw
+  name: restore-test-remark42
 spec:
   accessModes:
     - ReadWriteOnce
   resources:
     requests:
-      storage: 250Mi
+      storage: 5Gi
 EOF
+```
+
+A freshly provisioned volume root is owned by `root`. The restore pod runs as uid `1001` and cannot create directories in it. Chown the volume root once:
+
+```bash
+kubectl run chown-root --rm -i --restart=Never --image=busybox \
+  --overrides='{"spec":{"securityContext":{"runAsUser":0},"containers":[{"name":"chown","image":"busybox","command":["sh","-c","chown -R 1001:1001 /data && touch /data/.seed"],"volumeMounts":[{"name":"d","mountPath":"/data"}]}],"volumes":[{"name":"d","persistentVolumeClaim":{"claimName":"restore-test-remark42"}}]}}'
 ```
 
 Then create the restore object to start the restore process:
@@ -82,19 +176,22 @@ kubectl apply -f - <<EOF
 apiVersion: k8up.io/v1
 kind: Restore
 metadata:
-  name: restore-test-mfw
+  name: restore-test-remark42
 spec:
-  snapshot: 9563a938
+  snapshot: db17dafa
   restoreMethod:
     folder:
-      claimName: restore-test-mfw
+      claimName: restore-test-remark42
+  podSecurityContext:
+    runAsUser: 1001
+    runAsGroup: 1001
   backend:
     repoPasswordSecretRef:
       name: backup-repo
       key: password
     s3:
-      endpoint: https://sos-ch-gva-2.exo.io
-      bucket: k8up.mintcloud.ch/restic.knd.local
+      endpoint: https://s3.swiss-backup02.infomaniak.com
+      bucket: default/comment.example.com
       accessKeyIDSecretRef:
         name: s3-credentials
         key: username
@@ -107,20 +204,39 @@ EOF
 Check the pods and you will see a restore pod:
 
 ```bash
-*[main][~/Kubernetes-Build]$ k get pods
-NAME                                 READY   STATUS      RESTARTS   AGE
-backup-odoo-backup-0-xdc7p           0/1     Completed   0          31m
-odoo-odoo-6856f7c7d-jtxrq            1/1     Running     0          18m
-odoo-odoo-staging-6bdb8b546d-jr656   1/1     Running     0          18m
-odoo-postgresql-1                    1/1     Running     0          61m
-restore-restore-test-mfw-kfptq       0/1     Completed   0          11s
+$ kubectl get pods
+NAME                                    READY   STATUS      RESTARTS   AGE
+remark42-remark42-7c69f9cbdb-qw624      1/1     Running     0          2d
+restore-restore-test-remark42-rr9gs     0/1     Completed   0          11s
 ```
 
 Once the pods is completed so should the restore object.
 
 ```bash
+$ kubectl get restores
+NAME                    SCHEDULE REF   COMPLETION   AGE
+restore-test-remark42                  Succeeded    105s
+```
 
-*[main][~/Kubernetes-Build]$ k get restores
-NAME               SCHEDULE REF   COMPLETION   AGE
-restore-test-mfw                  Succeeded    105s
+Always confirm that the restore actually copied data. The pod log ends with a summary line:
+
+```bash
+$ kubectl logs restore-restore-test-remark42-rr9gs | grep Summary
+Summary: Restored 353 files/dirs (9.077 MiB) in 0:00
+```
+
+Then verify the content by mounting the restore volume next to the live volume and comparing them:
+
+```bash
+kubectl run verify-restore --rm -i --restart=Never --image=busybox \
+  --overrides='{"spec":{"containers":[{"name":"verify","image":"busybox","command":["sh","-c","diff -r /restored /live"],"volumeMounts":[{"name":"r","mountPath":"/restored"},{"name":"l","mountPath":"/live","readOnly":true}]}],"volumes":[{"name":"r","persistentVolumeClaim":{"claimName":"restore-test-remark42"}},{"name":"l","persistentVolumeClaim":{"claimName":"data-remark42"}}]}}'
+```
+
+An empty output means the restored data matches the live data.
+
+When the restore is verified, delete the `Restore` object and the test volume:
+
+```bash
+kubectl delete restore restore-test-remark42
+kubectl delete pvc restore-test-remark42
 ```
