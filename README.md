@@ -1,5 +1,7 @@
 # Kubernetes Build
 
+[![build-package](https://github.com/Mint-System/Kubernetes-Build/actions/workflows/build-package.yml/badge.svg)](https://github.com/Mint-System/Kubernetes-Build/actions/workflows/build-package.yml) [![test-project](https://github.com/Mint-System/Kubernetes-Build/actions/workflows/test-project.yml/badge.svg)](https://github.com/Mint-System/Kubernetes-Build/actions/workflows/test-project.yml) [![deploy-docs](https://github.com/Mint-System/Kubernetes-Build/actions/workflows/deploy-docs.yml/badge.svg)](https://github.com/Mint-System/Kubernetes-Build/actions/workflows/deploy-docs.yml) [![matrix-badge](https://matrix.to/img/matrix-badge.svg)](https://matrix.to/#/#kubernetes-build:mint-system.ch)
+
 The Mint System collection of Helm charts.
 
 ---

@@ -1,3 +1,4 @@
+name: Build Package
 on:
   push:
     branches:
@@ -5,7 +6,7 @@ on:
 
 jobs:
   package:
-    name: Package
+    name: Build Package
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
