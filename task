@@ -249,7 +249,26 @@ test-chart-odoo() {
 
         update-dependencies odoo
         install-chart odoo test_gitops/knd/default/odoo/values.yaml
-        kubectl wait --for=condition=Available --timeout=300s deployments/odoo-odoo
+
+        # The init container clones the addon repos and bootstraps the database.
+        # Allow up to 30 minutes for that before dumping diagnostics.
+        if ! kubectl wait --for=condition=Available --timeout=1800s deployments/odoo-odoo; then
+            echo '--- Odoo deployment ---'
+            kubectl get deployments -o wide || true
+            kubectl describe deployment/odoo-odoo || true
+            echo '--- Odoo pods ---'
+            kubectl get pods -l app=odoo -o wide || true
+            local pod
+            for pod in $(kubectl get pods -l app=odoo -o name 2> /dev/null); do
+                echo "--- Logs $pod ---"
+                kubectl logs "$pod" --all-containers --prefix --tail=200 || true
+                echo "--- Logs $pod (init, previous) ---"
+                kubectl logs "$pod" -c init --previous --tail=200 || true
+            done
+            echo '--- Events ---'
+            kubectl get events --sort-by=.metadata.creationTimestamp || true
+            return 1
+        fi
     fi
 }
 

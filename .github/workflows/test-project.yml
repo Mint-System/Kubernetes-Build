@@ -11,6 +11,8 @@ jobs:
   test:
     name: Test Project
     runs-on: ubuntu-latest
+    # Image import plus addon clone and DB bootstrap take a while on a small runner.
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

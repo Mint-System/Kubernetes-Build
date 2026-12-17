@@ -1,4 +1,4 @@
-replicas: 2
+replicas: 1
 ingress:
   host: odoo.knd.local
   customDomain: odoo.local
@@ -13,4 +13,4 @@ addonsGitRepos:
   - https://github.com/Mint-System/Odoo-Apps-Server-Tools
   # - https://gitlab.com/mint-system/odoo-apps-thirdparty
 staging:
-  enabled: true
+  enabled: false
