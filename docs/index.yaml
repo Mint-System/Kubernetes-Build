@@ -3,9 +3,9 @@ entries:
   cluster-issuer:
   - apiVersion: v2
     appVersion: 1.0.0
-    created: "2026-12-16T11:07:55.572343851Z"
+    created: "2026-12-17T21:09:49.080239736Z"
     description: Mint System Cluster Issuer
-    digest: b5cd39ca7be8887a5d0827f66a0279700871c511f1460b416e8a1c58d7444300
+    digest: e23cad5f02fb20b9546631453c0311d305442a105b1ec8b5071026ed36d8a417
     home: https://kubernetes.build
     maintainers:
     - email: support@mint-system.ch
@@ -18,9 +18,9 @@ entries:
   deployment-updater:
   - apiVersion: v2
     appVersion: 1.0.0
-    created: "2026-12-16T11:07:55.576631603Z"
+    created: "2026-12-17T21:09:49.080372336Z"
     description: Mint System Deployment Updater
-    digest: 93704f643ab69240e8dd612cbf8983ff345bf274cd225fb7b88ae7d807a82729
+    digest: 428a1c0e1637069cd4c6d7cad78797ba68218f5f9c2ec11fb648eb86327a52ca
     home: https://kubernetes.build
     maintainers:
     - email: support@mint-system.ch
@@ -33,9 +33,9 @@ entries:
   forgejo-runner:
   - apiVersion: v2
     appVersion: 1.0.0
-    created: "2026-12-16T11:07:55.576799065Z"
+    created: "2026-12-17T21:09:49.080615522Z"
     description: Mint System Forgejo Runner
-    digest: 931aaa931a90d1084d0a3f216d2a30e5bf0ac81a666fa92a236b60dc5d1181f2
+    digest: ca9aede665cd01645cdd8f593e07b4b720314945d8907f4e7599e11b635d18e9
     home: https://kubernetes.build
     maintainers:
     - email: support@mint-system.ch
@@ -48,14 +48,14 @@ entries:
   nextcloud:
   - apiVersion: v2
     appVersion: 1.0.0
-    created: "2026-12-16T11:07:55.591137964Z"
+    created: "2026-12-17T21:09:49.098587552Z"
     dependencies:
     - condition: nextcloud.enabled
       name: nextcloud
       repository: https://nextcloud.github.io/helm/
       version: 9.2.4
     description: Mint System Nextcloud
-    digest: 01a35b73a51585213df648fc4ab458889f13967617b3c086d45036d94ddefaee
+    digest: 8be3bee02f56405ccb8357507f6110c917d26c9afb0b8e441a890d1019a7f0e5
     home: https://kubernetes.build
     maintainers:
     - email: support@mint-system.ch
@@ -68,7 +68,7 @@ entries:
   odoo:
   - apiVersion: v2
     appVersion: 1.0.0
-    created: "2026-12-16T11:07:55.591731877Z"
+    created: "2026-12-17T21:09:49.099372654Z"
     dependencies:
     - condition: postgres.enabled
       name: postgres
@@ -79,7 +79,7 @@ entries:
       repository: file://../vshn-postgres
       version: 0.1.0
     description: Mint System Odoo
-    digest: b282064e74ba992f2ba751fd795506823acf38a590d6e7f82f025692cbed2e0d
+    digest: dd71700e6c2176ee76cd2df5c2a46154709dc5c69084e9a9a64f4cfe6f3f89d1
     home: https://kubernetes.build
     maintainers:
     - email: support@mint-system.ch
@@ -92,9 +92,9 @@ entries:
   postgres:
   - apiVersion: v2
     appVersion: 1.0.0
-    created: "2026-12-16T11:07:55.591862083Z"
+    created: "2026-12-17T21:09:49.0995826Z"
     description: Mint System Postgres
-    digest: 4bc507316d621e5bd1789e63a30403a8738258bf83877c597bc8019ec00a5a44
+    digest: 4adf94fb133fafd89654354f63171325afba611ee46436c16946028df9a2c593
     home: https://kubernetes.build
     maintainers:
     - email: support@mint-system.ch
@@ -107,14 +107,14 @@ entries:
   prometheus-agent:
   - apiVersion: v2
     appVersion: 1.0.0
-    created: "2026-12-16T11:07:55.59354583Z"
+    created: "2026-12-17T21:09:49.101266826Z"
     dependencies:
     - condition: kube-state-metrics.enabled
       name: kube-state-metrics
       repository: https://prometheus-community.github.io/helm-charts
       version: 5.x.x
     description: Prometheus agent mode scraper for Kubernetes.
-    digest: 555cea2718491efa9f862ed9a688f8b2902199a92697f77e54447a2d1d1a7d28
+    digest: f34257567188f496a157ff600c7877c220e6708f949e09c9446e5068550de49e
     home: https://kubernetes.build
     maintainers:
     - email: support@mint-system.ch
@@ -127,9 +127,9 @@ entries:
   remark42:
   - apiVersion: v2
     appVersion: 1.0.0
-    created: "2026-12-16T11:07:55.593826563Z"
+    created: "2026-12-17T21:09:49.101661711Z"
     description: Mint System Remark42
-    digest: d75282705a3623f9f6d617796b704af88c281eb05cc535ca28df65f1bf83a8dd
+    digest: c94848f679319efeda0ac5c9e82fc245e3e673b1efe23efb8195739ca4b17ee5
     home: https://kubernetes.build
     maintainers:
     - email: support@mint-system.ch
@@ -142,9 +142,9 @@ entries:
   taskfile-build:
   - apiVersion: v2
     appVersion: 1.0.0
-    created: "2026-12-16T11:07:55.593983859Z"
+    created: "2026-12-17T21:09:49.101899849Z"
     description: Mint System Vueress
-    digest: 6b1d370c03e3424399a6c4511f43772fb7d8b7bb71183f310e2f212f3f01f343
+    digest: 3f39a2b5e2164b9965ec6bfb8c7573463d2cb5048e6883725839654d2654f4a2
     home: https://kubernetes.build
     maintainers:
     - email: support@mint-system.ch
@@ -157,9 +157,9 @@ entries:
   vshn-postgres:
   - apiVersion: v2
     appVersion: 1.0.0
-    created: "2026-12-16T11:07:55.594078822Z"
+    created: "2026-12-17T21:09:49.102074432Z"
     description: VSHN Postgres
-    digest: 5d51684b05ab4ad65027c0c10cde5bdf5220a8115bf6c83563d17238b6420883
+    digest: b101da4287714e5141545ce6925e10832a3200ba9e58fe8ce4da7234a3f20ac2
     home: https://kubernetes.build
     maintainers:
     - email: support@mint-system.ch
@@ -169,4 +169,4 @@ entries:
     urls:
     - vshn-postgres-0.1.0.tgz
     version: 0.1.0
-generated: "2026-12-16T11:07:55.572107506Z"
+generated: "2026-12-17T21:09:49.079966275Z"
