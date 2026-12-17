@@ -323,9 +323,6 @@ start-and-prepare() {
     echo "Install the CloudNativePG."
     install-cnpg
     kubectl wait --namespace cnpg-system --for=condition=Available --timeout=60s deployments/cnpg-cloudnative-pg
-    
-    echo "Install k8up."
-    install-k8up
 
     echo "Load Odoo image."
     local arch

@@ -3,6 +3,7 @@ ingress:
   host: odoo.knd.local
   customDomain: odoo.local
 image: mintsystem/odoo:19.0
+imagePullPolicy: IfNotPresent
 init:
   login: admin@example.com
 addonsGitRepos:
