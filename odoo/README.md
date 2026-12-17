@@ -46,6 +46,7 @@ kubectl create job --from=cronjob/<release>-staging-reset <release>-staging-rese
 | database | string | `"odoo"` | The database for odoo |
 | downloadOdooEnterprise | bool | `false` | Enable or disable downloading Odoo Enterprise |
 | enabled | bool | `true` | Enable or disable Odoo |
+| gitCloneDepth | int | `999` | Clone depth for the addon Git repositories. Set to 1 for shallow clones. |
 | image | string | `""` | The image for Odoo |
 | imagePullPolicy | string | `"Always"` | Pull policy for Odoo image |
 | ingress.className | string | `""` | The class name for the ingress |

@@ -72,6 +72,8 @@ downloadOdooEnterprise: false
 addonsGitRepos:
   - https://github.com/Mint-System/Odoo-Apps-Server-Tools.git
   - https://github.com/OCA/Server-Tools.git
+# -- Clone depth for the addon Git repositories. Set to 1 for shallow clones.
+gitCloneDepth: 999
 # -- List of python packages to insall
 pythonInstall: []
 # -- The database for odoo
