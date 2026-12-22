@@ -16,4 +16,8 @@ spec:
       owner: {{ .Values.cnpg.owner }}
       postInitSQL:
         - ALTER USER {{ .Values.cnpg.owner }} CREATEDB;
+        # postInitSQL runs before the application database exists. The init
+        # container connects via the postgres maintenance database, which is
+        # owned by the superuser, so the owner needs an explicit CONNECT grant.
+        - GRANT CONNECT ON DATABASE postgres TO {{ .Values.cnpg.owner }};
 {{- end }}
